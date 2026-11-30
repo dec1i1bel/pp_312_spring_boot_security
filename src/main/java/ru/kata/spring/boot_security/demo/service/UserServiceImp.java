@@ -43,6 +43,11 @@ public class UserServiceImp implements UserService {
     }
 
     @Override
+    public User findByEmail(String email) {
+        return userDao.findByEmail(email);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<User> findAll() {
         return userDao.findAll();

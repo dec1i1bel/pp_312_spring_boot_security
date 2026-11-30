@@ -41,6 +41,13 @@ public class UserDaoImp implements UserDao {
     }
 
     @Override
+    public User findByEmail(String email) {
+        return (User) entityManager.createQuery("FROM User u WHERE u.email = :email")
+                .setParameter("email", email)
+                .getSingleResult();
+    }
+
+    @Override
     public List<User> findAll() {
         return entityManager.createQuery("from User", User.class).getResultList();
     }
