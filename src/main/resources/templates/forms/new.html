@@ -6,6 +6,7 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
 <h1>Добавление или изменения пользователя</h1>
 <form th:action="${user.userId == null} ? @{/admin/forms/new} : @{/admin/{id}(id=${user.userId})}"
       th:object="${user}" method="post">
@@ -28,5 +29,6 @@
 
     <button type="submit">Сохранить</button>
 </form>
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>
