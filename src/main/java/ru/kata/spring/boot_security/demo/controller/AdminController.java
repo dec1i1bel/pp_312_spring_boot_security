@@ -8,22 +8,28 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
-import ru.kata.spring.boot_security.demo.repository.RoleRepository;
+import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
 import javax.validation.Valid;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
 
     private final UserService userService;
-    private final RoleRepository roleRepository;
+    private final RoleService roleService;
 
-    public AdminController(UserService userService, RoleRepository roleRepository) {
+    public AdminController(UserService userService, RoleService roleService) {
         this.userService = userService;
-        this.roleRepository = roleRepository;
+        this.roleService = roleService;
     }
 
 //    LIST
@@ -37,20 +43,22 @@ public class AdminController {
     @GetMapping("/forms/new")
     public String createUserForm(Model model) {
         model.addAttribute("user", new User());
-        model.addAttribute("roles", roleRepository.findAll());
+        model.addAttribute("roles", roleService.findAll());
         return "forms/new";
     }
 
     @PostMapping("/forms/new")
     public String createUser(
             @ModelAttribute("user") @Valid User user,
-            BindingResult result, Model model
+            BindingResult result, Model model,
+            @RequestParam(name = "roleIds", required = false) List<Long> roleIds
     ) {
         if (result.hasErrors()) {
 //            Юзеров не нужно добавлять, они уже есть в result через BindingResult
-            model.addAttribute("roles", roleRepository.findAll());
+            model.addAttribute("roles", roleService.findAll());
             return "forms/new";
         }
+        user.setRoles(loadRoles(roleIds));
         userService.add(user);
         return "redirect:/admin";
     }
@@ -59,7 +67,7 @@ public class AdminController {
     @GetMapping("/{id}/edit")
     public String editUserForm(@PathVariable Long id, Model model) {
         model.addAttribute("user", userService.findById(id));
-        model.addAttribute("roles", roleRepository.findAll());
+        model.addAttribute("roles", roleService.findAll());
         return "forms/new";
     }
 
@@ -67,12 +75,15 @@ public class AdminController {
     public String updateUser(
             @PathVariable Long id,
             @ModelAttribute("user") @Valid User user,
-            BindingResult result, Model model
+            BindingResult result, Model model,
+            @RequestParam(name = "roleIds", required = false) List<Long> roleIds
     ) {
         if (result.hasErrors()) {
-            model.addAttribute("roles", roleRepository.findAll());
+            model.addAttribute("roles", roleService.findAll());
             return "forms/new";
         }
+        user.setUserId(id);
+        user.setRoles(loadRoles(roleIds));
         userService.update(user);
         return "redirect:/admin";
     }
@@ -82,5 +93,15 @@ public class AdminController {
     public String delete(@PathVariable Long id) {
         userService.delete(id);
         return "redirect:/admin";
+    }
+
+    private Set<Role> loadRoles(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new HashSet<>();
+        }
+
+        return ids.stream()
+                .map(roleService::findById)
+                .collect(Collectors.toSet());
     }
 }

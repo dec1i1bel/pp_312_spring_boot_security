@@ -6,8 +6,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import ru.kata.spring.boot_security.demo.model.Role;
 import ru.kata.spring.boot_security.demo.model.User;
-import ru.kata.spring.boot_security.demo.repository.RoleRepository;
-import ru.kata.spring.boot_security.demo.repository.UserRepository;
+import ru.kata.spring.boot_security.demo.service.RoleService;
+import ru.kata.spring.boot_security.demo.service.UserService;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -18,23 +18,21 @@ import java.util.Set;
 @Component
 public class TestDataInitializer implements CommandLineRunner {
 
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
+    private final UserService userService;
+    private final RoleService roleService;
     private final PasswordEncoder passwordEncoder;
 
-    public TestDataInitializer(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
+    public TestDataInitializer(UserService userService, RoleService roleService, PasswordEncoder passwordEncoder) {
+        this.userService = userService;
+        this.roleService = roleService;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
-    public void run(String... args) throws Exception {
-        Role adminRole = roleRepository.findByName("ROLE_ADMIN")
-                .orElseGet(() -> roleRepository.save(new Role("ROLE_ADMIN")));
-        Role userRole = roleRepository.findByName("ROLE_USER")
-                .orElseGet(() -> roleRepository.save(new Role("ROLE_USER")));
+    public void run(String... args) {
+        Role adminRole = findOrCreateRole("ROLE_ADMIN");
+        Role userRole = findOrCreateRole("ROLE_USER");
 
         createIfAbsent("Admin", "+79990000000", "admin@mail.ru", Set.of(adminRole, userRole), "admin");
         createIfAbsent("User 1", "+79990000001", "user1@mail.ru", Set.of(userRole), "user1");
@@ -42,12 +40,21 @@ public class TestDataInitializer implements CommandLineRunner {
     }
 
     private void createIfAbsent(String name, String phone, String email, Set<Role> roles, String rawPassword) {
-        if (userRepository.findByEmail(email).isPresent()) {
+        if (userService.findByEmail(email) != null) {
             return;
         }
         User user = new User(name, phone, email);
         user.setRoles(new HashSet<>(roles));
         user.setPassword(passwordEncoder.encode(rawPassword));
-        userRepository.save(user);
+        userService.add(user);
+    }
+
+    private Role findOrCreateRole(String name) {
+        Role role = roleService.findByName(name);
+        if (role == null) {
+            roleService.add(new Role(name));
+            role = roleService.findByName(name);
+        }
+        return role;
     }
 }
