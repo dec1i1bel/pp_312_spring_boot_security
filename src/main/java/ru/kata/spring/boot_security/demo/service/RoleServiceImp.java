@@ -23,6 +23,16 @@ public class RoleServiceImp implements RoleService {
     }
 
     @Override
+    public void update(Role role) {
+        roleDao.update(role);
+    }
+
+    @Override
+    public void delete(long id) {
+        roleDao.delete(id);
+    }
+
+    @Override
     public List<Role> findAll() {
         return roleDao.findAll();
     }

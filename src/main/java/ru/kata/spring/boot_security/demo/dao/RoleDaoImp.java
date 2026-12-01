@@ -22,6 +22,22 @@ public class RoleDaoImp implements RoleDao {
     }
 
     @Override
+    @Transactional
+    public void update(Role role) {
+        entityManager.merge(role);
+    }
+
+    @Override
+    @Transactional
+    public void delete(long id) {
+        Role role = findById(id);
+
+        if (role != null) {
+            entityManager.remove(role);
+        }
+    }
+
+    @Override
     public List<Role> findAll() {
         return entityManager.createQuery("from Role", Role.class).getResultList();
     }
