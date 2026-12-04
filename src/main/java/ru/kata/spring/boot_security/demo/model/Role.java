@@ -9,6 +9,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 import java.util.Objects;
 
 @Entity
@@ -19,7 +20,8 @@ public class Role implements GrantedAuthority {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long role_id;
 
-    @NotBlank(message = "Имя не может быть пустым")
+    @NotBlank(message = "Название роли не может быть пустым")
+    @Size(max = 30, message = "Максимальная длина названия роли - 30 символов")
     @Column(nullable = false, length = 30)
     private String name;
 

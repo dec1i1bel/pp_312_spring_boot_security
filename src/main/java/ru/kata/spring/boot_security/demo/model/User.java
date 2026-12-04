@@ -52,7 +52,7 @@ public class User implements UserDetails {
     @Column(name = "email", nullable = false, length = 255, unique = true)
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "Пароль не может быть пустым")
     @Column(nullable = false, length = 255)
     private String password; // хеш пароля
 
@@ -67,6 +67,21 @@ public class User implements UserDetails {
     public User() {
     }
 
+    public User(Long id, String name, String phone, String email, String password) {
+        this.user_id = id;
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.password = password;
+    }
+
+    public User(String name, String phone, String email, String password) {
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.password = password;
+    }
+
     public User(Long id, String name, String phone, String email) {
         this.user_id = id;
         this.name = name;
@@ -75,7 +90,7 @@ public class User implements UserDetails {
     }
 
     public User(String name, String phone, String email) {
-        this(null, name, phone, email);
+        this(null, name, phone, email, null);
     }
 
     public Long getUserId() {
